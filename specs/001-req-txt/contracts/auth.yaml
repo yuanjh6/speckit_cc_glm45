@@ -1,0 +1,102 @@
+openapi: 3.0.0
+info:
+  title: Authentication API
+  description: Authentication and session management endpoints
+  version: 1.0.0
+
+paths:
+  /auth/select-user:
+    post:
+      summary: Select user for session
+      operationId: selectUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SelectUser'
+      responses:
+        '200':
+          description: User selected successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSession'
+        '400':
+          description: Invalid user selection
+        '404':
+          description: User not found
+
+  /auth/current-user:
+    get:
+      summary: Get current authenticated user
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSession'
+        '401':
+          description: No user session active
+
+  /auth/logout:
+    post:
+      summary: Logout current user
+      operationId: logout
+      responses:
+        '204':
+          description: User logged out successfully
+
+components:
+  schemas:
+    SelectUser:
+      type: object
+      required:
+        - user_id
+      properties:
+        user_id:
+          type: integer
+          description: ID of user to select
+          example: 1
+
+    UserSession:
+      type: object
+      required:
+        - user
+        - session_token
+        - expires_at
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        session_token:
+          type: string
+          description: Session token for API calls
+          example: "abc123def456"
+        expires_at:
+          type: string
+          format: date-time
+          description: Session expiration time
+          example: "2025-09-30T18:00:00Z"
+
+    User:
+      type: object
+      required:
+        - id
+        - name
+        - role
+      properties:
+        id:
+          type: integer
+          description: User ID
+          example: 1
+        name:
+          type: string
+          description: User name
+          example: "John Doe"
+        role:
+          type: string
+          enum: [ProductManager, Engineer]
+          description: User role
+          example: "ProductManager"

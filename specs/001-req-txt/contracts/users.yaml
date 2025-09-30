@@ -1,0 +1,75 @@
+openapi: 3.0.0
+info:
+  title: User API
+  description: User management endpoints
+  version: 1.0.0
+
+paths:
+  /users:
+    get:
+      summary: Get all predefined users
+      operationId: getAllUsers
+      responses:
+        '200':
+          description: List of all predefined users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+
+  /users/{user_id}:
+    get:
+      summary: Get user by ID
+      operationId: getUserById
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '404':
+          description: User not found
+
+components:
+  schemas:
+    User:
+      type: object
+      required:
+        - id
+        - name
+        - role
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: User ID
+          example: 1
+        name:
+          type: string
+          description: User name
+          example: "John Doe"
+        role:
+          type: string
+          enum: [ProductManager, Engineer]
+          description: User role
+          example: "ProductManager"
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2025-09-30T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2025-09-30T10:00:00Z"

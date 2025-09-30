@@ -1,0 +1,368 @@
+openapi: 3.0.0
+info:
+  title: Tasks API
+  description: Task management endpoints
+  version: 1.0.0
+
+paths:
+  /projects/{project_id}/tasks:
+    get:
+      summary: Get all tasks for a project
+      operationId: getProjectTasks
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of tasks for project
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+        '404':
+          description: Project not found
+
+    post:
+      summary: Create new task
+      operationId: createTask
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTask'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid request data
+        '404':
+          description: Project not found
+
+  /tasks/{task_id}:
+    get:
+      summary: Get task by ID
+      operationId: getTaskById
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found
+
+    put:
+      summary: Update task
+      operationId: updateTask
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTask'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          description: Invalid request data
+        '404':
+          description: Task not found
+
+    delete:
+      summary: Delete task
+      operationId: deleteTask
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Task deleted successfully
+        '404':
+          description: Task not found
+
+  /tasks/{task_id}/comments:
+    get:
+      summary: Get all comments for a task
+      operationId: getTaskComments
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of comments for task
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        '404':
+          description: Task not found
+
+    post:
+      summary: Add comment to task
+      operationId: createComment
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateComment'
+      responses:
+        '201':
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          description: Invalid request data
+        '404':
+          description: Task not found
+
+  /comments/{comment_id}:
+    put:
+      summary: Update comment
+      operationId: updateComment
+      parameters:
+        - name: comment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateComment'
+      responses:
+        '200':
+          description: Comment updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          description: Invalid request data
+        '403':
+          description: User not authorized to update comment
+        '404':
+          description: Comment not found
+
+    delete:
+      summary: Delete comment
+      operationId: deleteComment
+      parameters:
+        - name: comment_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Comment deleted successfully
+        '403':
+          description: User not authorized to delete comment
+        '404':
+          description: Comment not found
+
+components:
+  schemas:
+    Task:
+      type: object
+      required:
+        - id
+        - project_id
+        - title
+        - status
+        - created_by
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: Task ID
+          example: 1
+        project_id:
+          type: integer
+          description: Project ID
+          example: 1
+        title:
+          type: string
+          description: Task title
+          example: "Design Homepage"
+        description:
+          type: string
+          description: Task description
+          example: "Create wireframes for homepage redesign"
+        status:
+          type: string
+          enum: [Todo, InProgress, Review, Done]
+          description: Task status
+          example: "Todo"
+        assigned_to:
+          type: integer
+          description: Assigned user ID
+          example: 2
+        created_by:
+          type: integer
+          description: ID of user who created task
+          example: 1
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2025-09-30T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2025-09-30T10:00:00Z"
+
+    CreateTask:
+      type: object
+      required:
+        - title
+        - status
+      properties:
+        title:
+          type: string
+          description: Task title
+          example: "Design Homepage"
+        description:
+          type: string
+          description: Task description
+          example: "Create wireframes for homepage redesign"
+        status:
+          type: string
+          enum: [Todo, InProgress, Review, Done]
+          description: Task status
+          example: "Todo"
+        assigned_to:
+          type: integer
+          description: Assigned user ID
+          example: 2
+
+    UpdateTask:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Task title
+          example: "Design Homepage"
+        description:
+          type: string
+          description: Task description
+          example: "Create wireframes for homepage redesign"
+        status:
+          type: string
+          enum: [Todo, InProgress, Review, Done]
+          description: Task status
+          example: "InProgress"
+        assigned_to:
+          type: integer
+          description: Assigned user ID
+          example: 2
+
+    Comment:
+      type: object
+      required:
+        - id
+        - task_id
+        - content
+        - author_id
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          description: Comment ID
+          example: 1
+        task_id:
+          type: integer
+          description: Task ID
+          example: 1
+        content:
+          type: string
+          description: Comment content
+          example: "Please add more details to this task"
+        author_id:
+          type: integer
+          description: Author user ID
+          example: 3
+        created_at:
+          type: string
+          format: date-time
+          description: Creation timestamp
+          example: "2025-09-30T10:00:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2025-09-30T10:00:00Z"
+
+    CreateComment:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          description: Comment content
+          example: "Please add more details to this task"
+
+    UpdateComment:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          description: Updated comment content
+          example: "Please add more technical details to this task"
