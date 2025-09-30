@@ -3,6 +3,15 @@
 **Feature Branch**: `[001-req-txt]`
 **Created**: 2025-09-30
 **Status**: Draft
+
+## Clarifications
+
+### Session 2025-09-30
+- Q: What are the specific performance expectations for the kanban board interface, particularly regarding task loading and drag-and-drop responsiveness? → A: Responsive to data size, scales up to 100 tasks per project
+- Q: How should the system handle concurrent user actions when multiple users are viewing or modifying the same project simultaneously? → A: Last-write-wins approach with automatic overwrites
+- Q: What specific data persistence behavior is expected when users close or refresh the application? → A: Data persists only when user explicitly saves changes
+- Q: What visual feedback should the system provide when users attempt invalid actions, such as moving tasks between disallowed columns or editing others' comments? → A: Toast notifications with brief error messages
+- Q: What level of user permission differentiation is required between Product Manager and Engineer roles for project and task management? → A: Product Managers can create/delete projects, Engineers can only manage tasks within projects
 **Input**: User description: "开发一个项目管理平台。它应允许用户创建项目、添加团队成员、分配任务、评论以及在看板风格中在不同看板间移动任务。将有多个用户，但用户将是预先定义好的。我希望有五位用户，分为两类：一位产品经理和4位工程师。我们将创建三个不同的示例项目。每个任务的状态将使用标准的看板列，例如"待办"、"进行中"、"审核中"和"已完成"。此应用无需登录，因为这只是第一个测试版本，以确保我们的基本功能已设置好。在用户界面中，每个任务卡应能够更改任务在看板工作板不同列之间的当前状态。可以对任务进行任意数量的评论。可以从任务卡中分配一个有效用户（5个用户中选择）。首次平台系统时，会显示5个用户的列表供选择，无需密码。点击一个用户后，将进入主视图，显示项目列表。点击一个项目后，将打开该项目的看板。你将看到各个列，可以在不同列之间拖放任务卡（同时修改该任务的状态）。分配给当前登录用户的任务卡将以不同颜色显示，以便快速区分。你可以编辑自己发表的评论，但不能编辑其他人发表的评论。你可以删除自己发表的评论，但不能删除其他人发表的评论。对于每个样本项目或你创建的项目，任务数量应为5到15个之间随机分配。每个项目中的任务应随机分布在不同的完成状态。确保每个完成阶段至少有一个任务。"
 
 ## Execution Flow (main)
@@ -90,6 +99,11 @@ A user selects their identity from a list of predefined users without authentica
 - **FR-013**: System MUST allow users to delete only their own comments and prevent deletion of others' comments.
 - **FR-014**: System MUST generate 5-15 random tasks for each sample project during initial setup.
 - **FR-015**: System MUST randomly distribute tasks across different status columns while ensuring each status column has at least one task.
+- **FR-016**: System MUST perform responsively with scalable performance, supporting up to 100 tasks per project.
+- **FR-017**: System MUST handle concurrent user actions using a last-write-wins approach with automatic overwrites when multiple users modify the same project simultaneously.
+- **FR-018**: System MUST persist data only when user explicitly saves changes, not automatically on every action.
+- **FR-019**: System MUST provide toast notifications with brief error messages when users attempt invalid actions such as moving tasks between disallowed columns or editing others' comments.
+- **FR-020**: System MUST enforce role-based permissions where Product Managers can create and delete projects, while Engineers can only manage tasks within existing projects.
 
 ### Key Entities *(include if feature involves data)*
 - **User**: Represents a team member with a role (Product Manager or Engineer) and a unique identifier. Users are predefined and cannot be created through the application.
